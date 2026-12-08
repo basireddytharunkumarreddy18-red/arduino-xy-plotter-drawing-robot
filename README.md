@@ -1,132 +1,131 @@
 # Arduino XY Plotter Drawing Robot
 
 <p align="center">
-  <strong>A compact 2D drawing robot designed to translate digital paths into physical pen movement.</strong>
+  <strong>A two-motor pen-plotter build documented with its recorded hardware and the Polargraph software used for control.</strong>
 </p>
 
 <p align="center">
-  <img alt="Platform" src="https://img.shields.io/badge/controller-Arduino-00979D?logo=arduino&logoColor=white">
+  <img alt="Controller" src="https://img.shields.io/badge/controller-Arduino%20Uno-00979D?logo=arduino&logoColor=white">
+  <img alt="Desktop software" src="https://img.shields.io/badge/desktop-Processing-006699">
+  <img alt="Firmware" src="https://img.shields.io/badge/firmware-Polargraph%20Server%20A1-2ea44f">
   <img alt="Project type" src="https://img.shields.io/badge/project-Robotics%20%7C%20Mechatronics-6C5CE7">
-  <img alt="Status" src="https://img.shields.io/badge/status-Hardware%20project%20showcase-orange">
-  <img alt="Firmware" src="https://img.shields.io/badge/firmware-original%20source%20unavailable-lightgrey">
 </p>
 
-An Arduino-based XY plotter drawing robot built as a hands-on robotics and mechatronics project. The system is intended to move a pen across a two-dimensional drawing surface and reproduce geometric patterns from planned motion paths.
+This repository documents an Arduino Uno-based drawing robot built as a hands-on robotics and mechatronics project. The project used the **Polargraph Controller** desktop software and its companion Arduino firmware, **Polargraph Server A1**. The desktop application runs on the computer; the firmware runs on the Arduino and receives drawing commands over serial communication.
 
-> **Project archive note:** The robot was built on an older laptop, and the original Arduino sketch and development files are currently unavailable. This repository preserves the project concept, engineering notes, and build documentation. It does **not** claim to contain the original firmware, verified wiring diagrams, CAD files, or measured performance data. Those can be added if recovered or recreated and tested.
+> **Source attribution:** The Processing controller and Arduino firmware are existing upstream software by Sandy Noble, not original code authored for this build. Their GPL-3.0 notices are retained with the imported source. See [Third-party notices](THIRD_PARTY_NOTICES.md).
 
-## Project overview
+## Software used
 
-The project explores the integration of mechanical motion, stepper-motor control, motor drivers, and coordinate-based drawing. The recorded parts list includes two NEMA 17 stepper motors, L293D motor-driver hardware, a TowerPro SG90 servo, a timing belt and pulley, a whiteboard drawing surface, jumper wires, and a 3D-printed pen holder. The precise final axis geometry is not documented.
+| Layer | Software | Role |
+|---|---|---|
+| Desktop | [Polargraph Controller — 2017-11-01-20-30](https://github.com/euphy/polargraphcontroller/releases/tag/2017-11-01-20-30) | Loads artwork and sends drawing/motion commands over serial |
+| Arduino | [Polargraph Server A1](https://github.com/euphy/polargraph_server_a1) | Receives serial commands and controls the plotter hardware; includes an Arduino Uno implementation |
 
-The central engineering challenge is converting a desired pen path into coordinated motor movement while maintaining repeatability, suitable belt/cable tension, and a stable drawing point.
+The desktop controller and Arduino firmware are separate projects. Import both into this repository with the script below.
 
-## Conceptual system architecture
+## Repository setup and importing the source
 
-The diagram below represents the motion-control concept, not a verified wiring or mechanical drawing of the final build.
+Requirements: Git and an internet connection.
 
-```mermaid
-flowchart TD
-    A[Drawing path / geometric pattern] --> B[Coordinate and motion planning]
-    B --> C[XY motion conversion]
-    C --> D[Arduino controller]
-    D --> E[Stepper motor driver channels]
-    E --> F[Stepper motors]
-    F --> G[Belts / cables / pulleys]
-    G --> H[Pen carriage]
-    H --> I[Drawing surface]
+```bash
+./scripts/import_upstream_polargraph.sh
 ```
 
-For a cable-driven layout, the controller must translate target pen coordinates into the corresponding cable-length changes. The exact inverse-kinematics equations depend on the final anchor geometry, spool radii, and carriage arrangement; those build-specific parameters are not available in this archive.
-
-## Hardware and components
-
-The following bill of materials is based on the parts spreadsheet supplied by the project author. It replaces the earlier list of candidate parts with the components recorded as used in the build.
-
-| Component | Recorded part | Quantity / source | Price shown |
-|---|---|---:|---:|
-| Stepper motors | NEMA 17 high-torque stepper motor | 2 | ₹1,000 |
-| Motor drivers | STEMROBO L293D motor-driver bridge | 2 | ₹176 |
-| Servo | TowerPro SG90 9 g mini servo | 1 | ₹125 |
-| Drawing surface | White board | 1 | Not recorded |
-| Pen holder | Pen-holder part, 3D-printed (spreadsheet label is truncated) | Quantity not stated | Not recorded |
-| Motor-driver / servo board | L293D motor-driver servo shield for Arduino | 1 | ₹135 |
-| Wiring | Jumper wires | Supplied by club | Not recorded |
-| Motion transmission | Timing belt + pulley | 1 | ₹800 |
-
-See [the full hardware and bill-of-materials record](docs/HARDWARE.md) for retailer references, cost interpretation, and electrical safety notes. The spreadsheet shows ₹2,236 as a total, but the price/quantity interpretation is ambiguous: if the entered prices are unit prices, the extended total for priced items is ₹3,412. This should be checked against receipts before claiming a final project budget.
-
-**Compatibility note:** the parts list pairs NEMA 17 motors with L293D-based driver boards. The original wiring and motor-current settings are unavailable, so do not assume this combination is suitable for a recreated build without checking the exact motor phase-current rating against the driver board's current and thermal limits. See [Hardware notes](docs/HARDWARE.md).
-
-## Working principle
-
-At a high level, a plotter follows this sequence:
-
-1. A drawing is represented as points, line segments, or motion commands in a 2D coordinate space.
-2. The motion planner converts the path into target positions and movement increments.
-3. The Arduino generates coordinated step and direction signals for the motor-driver stage.
-4. The stepper motors move the mechanical transmission system.
-5. The pen carriage follows the path and draws the requested pattern.
-
-For a cable-driven implementation, the path planner must account for the geometry between fixed motor anchors and the moving pen carriage. For a belt-driven Cartesian implementation, the conversion is different. The exact mechanism used in the finished robot should be documented with photographs before selecting one set of equations as definitive.
-
-## Engineering areas explored
-
-- **Motion control:** Coordinating two axes to trace a 2D path.
-- **Stepper actuation:** Selecting suitable NEMA 17 motors and compatible drivers.
-- **Transmission design:** Considering GT2 belt/pulley hardware and cable/line tension.
-- **Path generation:** Reproducing simple geometric patterns from coordinate sequences.
-- **Calibration:** Establishing the relationship between commanded motion and actual pen displacement.
-
-## Repository contents
+The script downloads the public upstream repositories and copies their tracked files (excluding nested `.git` directories) into:
 
 ```text
-arduino-xy-plotter-showcase/
+firmware/polargraph_server_a1/       # Arduino Uno firmware
+software/polargraphcontroller/       # Processing desktop controller
+```
+
+Original authorship and licence notices are preserved. See [docs/SOFTWARE_AND_FIRMWARE.md](docs/SOFTWARE_AND_FIRMWARE.md) for build context and hardware warnings.
+
+## Hardware recorded for this build
+
+The following list is transcribed from the parts spreadsheet supplied for the project:
+
+| Component | Recorded part | Quantity | Price shown |
+|---|---|---:|---:|
+| Stepper motors | NEMA 17 high-torque stepper motors | 2 | ₹1,000 |
+| Motor drivers | STEMROBO L293D motor-driver bridges | 2 | ₹176 |
+| Pen-lift servo | TowerPro SG90 9 g mini servo | 1 | ₹125 |
+| Drawing surface | Whiteboard | 1 | — |
+| Pen holder | 3D-printed pen-holder component | Not stated | — |
+| Driver/servo board | L293D motor-driver servo shield for Arduino | 1 | ₹135 |
+| Wiring | Jumper wires | Club-supplied | — |
+| Motion transmission | Timing belt + pulley | 1 | ₹800 |
+
+See [docs/HARDWARE.md](docs/HARDWARE.md) and [docs/BILL_OF_MATERIALS.md](docs/BILL_OF_MATERIALS.md) for more detail. The spreadsheet shows ₹2,236 as a total, but the price/quantity interpretation is ambiguous; the extended total would be ₹3,412 if the listed prices are unit prices. Verify against receipts before publishing a final budget.
+
+## Hardware compatibility — read before compiling or wiring
+
+The upstream Polargraph Server A1 firmware defaults to **Adafruit Motor Shield V1** and includes the 
+`AFMotor` library. Its README describes other supported driver configurations, but the hardware list
+for this build says L293D driver bridges and an L293D motor-driver/servo shield. The exact shield
+revision and its compatibility with the Adafruit V1 driver/library have not been verified here.
+
+Do not assume the default configuration will work with the recorded boards. Identify the exact
+shield, inspect its chip/pin layout, and verify motor phase current and power requirements before
+selecting a driver configuration or powering the motors. The firmware's default pen-lift servo pin is
+D9; verify that against the actual wiring. See [Software and firmware notes](docs/SOFTWARE_AND_FIRMWARE.md).
+
+## System concept
+
+The Polargraph software family is designed around two motor-driven lines supporting a pen carriage.
+The Arduino receives movement commands from the Processing controller, moves the two motor spools,
+and operates the pen-lift mechanism. The actual mechanical geometry, spool dimensions, and calibration
+values for this particular build should be confirmed with photographs and measurements before
+publishing exact kinematics or a wiring diagram.
+
+## Repository structure
+
+```text
+arduino-xy-plotter-drawing-robot/
 ├── README.md
+├── THIRD_PARTY_NOTICES.md
 ├── PROJECT_STATUS.md
-├── .gitignore
+├── scripts/
+│   └── import_upstream_polargraph.sh
+├── firmware/
+│   └── polargraph_server_a1/       # populated by import script
+├── software/
+│   └── polargraphcontroller/       # populated by import script
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── HARDWARE.md
+│   ├── BILL_OF_MATERIALS.md
+│   ├── SOFTWARE_AND_FIRMWARE.md
 │   └── BUILD_LOG.md
 └── media/
-    └── README.md
 ```
 
 ## Demonstration media
 
-Add genuine photos or videos of your robot to `media/` when you have them. Useful portfolio material includes:
+Add genuine photographs of the assembled robot, a close-up of the driver boards and motor wiring, and a short video of the plotter drawing. No original build photographs have been supplied yet.
 
-- A full view of the assembled plotter.
-- A close-up of the Arduino, drivers, motor wiring, and power stage.
-- A short clip showing the pen drawing a geometric pattern.
-- A photo of the final drawing beside the machine.
+## Project status
 
-No demonstration images are included yet because no original project photos were supplied for this archive.
+This is a documentation and hardware-build repository that identifies the upstream software used. The upstream source can be imported with the script. The exact correspondence between the firmware's supported motor-driver configurations and the L293D hardware recorded in the bill of materials still needs verification. Do not describe the firmware as tested on this particular machine until that test has been performed.
 
-## Current status and limitations
+## Learning areas
 
-**What this repository currently provides:** project overview, a conceptual system architecture, a provisional component record, and documentation templates.
+- Embedded control and serial communication.
+- Stepper-motor actuation and motor-driver selection.
+- Motion transmission, spool/belt geometry, and mechanical calibration.
+- Pen-lift servo control.
+- Desktop-to-microcontroller command pipelines.
 
-**What is not included or verified:** original Arduino firmware, exact wiring/pin map, final CAD/mechanical dimensions, motor-driver current settings, power-supply specification, calibration constants, test results, and measured drawing accuracy.
+## References
 
-The project should be treated as a documented past build, not as a currently reproducible, ready-to-flash Arduino code release. If the firmware is recreated, test it on the actual hardware and document the wiring and safety checks before publishing it as working code.
-
-## Future documentation improvements
-
-- Recover the original Arduino sketch, if it can be found on a backup or SD card.
-- Add photographs and a short demonstration video.
-- Record the exact Arduino board, stepper motors, drivers, power supply, and transmission dimensions.
-- Draw and verify the wiring diagram.
-- Recreate and test the motion-control firmware if the original code cannot be recovered.
-- Record calibration procedure, repeatability, and sample drawing results.
-
-## Learning outcomes
-
-This project is a practical example of combining embedded control, stepper-motor actuation, mechanical transmission, coordinate geometry, and iterative prototyping. The most valuable portfolio update will be authentic evidence of the built machine: photographs, a working demonstration, and verified hardware details.
+- [Polargraph Controller release used](https://github.com/euphy/polargraphcontroller/releases/tag/2017-11-01-20-30)
+- [Polargraph Server A1 Arduino firmware](https://github.com/euphy/polargraph_server_a1)
+- [Hardware bill of materials](docs/BILL_OF_MATERIALS.md)
+- [Software and firmware notes](docs/SOFTWARE_AND_FIRMWARE.md)
 
 ---
 
-**Author:** Tharun  
 **Project:** Arduino XY Plotter Drawing Robot  
-**Repository scope:** Documentation archive / hardware project showcase
+**Controller:** Arduino Uno  
+**Desktop software and firmware:** Upstream Polargraph projects by Sandy Noble  
+**Repository scope:** Personal hardware build documentation and attributed upstream software references

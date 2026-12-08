@@ -2,25 +2,36 @@
 
 ## Archive status
 
-This repository is a documentation archive for a previously built Arduino XY plotter drawing robot. The original development laptop is no longer available, and the original source code has not been recovered.
+This repository documents a previously built Arduino drawing robot and identifies the upstream
+software the builder reports using. The original development laptop is no longer available, but
+the relevant public Polargraph source repositories have been identified.
 
-## Evidence currently available
+## Software sources identified
 
-- Project was built as an Arduino XY plotter drawing robot.
-- A 2D drawing mechanism and geometric-pattern drawing were part of the project scope.
-- The author-provided parts sheet records two NEMA 17 stepper motors, two STEMROBO L293D motor-driver bridge boards, one L293D motor-driver servo shield for Arduino, one TowerPro SG90 servo, one timing belt + pulley set, one whiteboard, a 3D-printed pen holder, and club-supplied jumper wires.
-- The parts sheet records ₹1,000 for the NEMA 17 motors, ₹176 for the STEMROBO L293D bridge boards, ₹125 for the SG90 servo, ₹135 for the L293D servo shield, and ₹800 for the timing belt + pulley; see `docs/HARDWARE.md` for the ambiguity in the displayed total.
+- Desktop controller: `euphy/polargraphcontroller`, release tag `2017-11-01-20-30`.
+- Arduino Uno firmware: `euphy/polargraph_server_a1`, Polargraph Server A1.
+- These are separate upstream projects by Sandy Noble, not original software authored for this build.
+- Run `scripts/import_upstream_polargraph.sh` to copy their public source into `software/` and `firmware/`.
+- Keep all upstream copyright and GPL-3.0 notices intact.
 
-## Details requiring confirmation
+## Hardware evidence available
 
-- Exact Arduino board and pin mapping.
-- Whether the final transmission was cable-driven or Cartesian belt-driven.
-- Exact NEMA 17 motor model, phase current, driver-to-motor wiring, and driver current settings.
-- How the L293D boards were used together in the final circuit.
-- Belt/pulley dimensions and frame geometry.
-- Power supply rating and driver current-limit settings.
-- Firmware, calibration parameters, and measured results.
+The author's parts sheet records two NEMA 17 stepper motors, two STEMROBO L293D driver bridges,
+one L293D motor-driver/servo shield for Arduino, one TowerPro SG90 servo, a timing belt and pulley,
+a whiteboard, a 3D-printed pen holder, and club-supplied jumper wires.
+
+## Details requiring verification
+
+- Exact L293D shield model and whether it is compatible with the firmware's Adafruit Motor Shield V1 / AFMotor configuration.
+- Whether the separate L293D bridge modules were used in addition to or instead of the shield.
+- Exact NEMA 17 motor model, phase current, coil wiring, and supply rating.
+- Actual pin mapping and servo connection (upstream firmware defaults to D9 for pen lift).
+- Actual mechanical geometry and whether the final robot used the two-line Polargraph carriage arrangement.
+- Machine dimensions, spool/revolution calibration, steps per revolution, speed, acceleration, and pen-up/down positions.
+- Confirmation that the imported firmware was compiled and tested on the physical machine.
 
 ## Integrity rule
 
-Do not describe planned, discussed, or reconstructed items as verified features of the original build. Add code, wiring diagrams, measurements, and photos only when they are recovered or recreated and tested.
+Do not claim the upstream code was authored by the project builder. Do not claim the stock firmware
+was tested on this L293D hardware until compatibility and physical operation have been confirmed.
+Any modifications must be labelled and documented separately from the upstream code.
