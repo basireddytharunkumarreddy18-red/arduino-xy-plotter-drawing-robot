@@ -1,0 +1,25 @@
+# Arduino IDE / build outputs
+build/
+*.hex
+*.elf
+*.bin
+*.o
+*.d
+
+# Editor / OS files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Python tooling, if used for path generation or scripts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local notes and secrets
+.env
+.env.*
+!.env.example
